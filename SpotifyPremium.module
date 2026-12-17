@@ -1,0 +1,30 @@
+# =========================================
+# Spotify Premium cho Shadowrocket
+# Bản self-host độc lập — chủ repo: tdzinz
+# Ngày cập nhật: 2026-12-18
+# Script gốc: devchristian1337 (MIT) — xem LICENSE
+# =========================================
+#!name=Spotify Premium
+#!desc=Chặn quảng cáo Spotify và mở khoá một phần tính năng Premium. Bật HTTPS Decryption và đăng nhập lại Spotify sau khi cài.
+#!author=tdzinz
+#!date=2026-12-18
+#!arguments=hide_podcast_recs:false
+#!arguments-desc=hide_podcast_recs: Chặn gợi ý podcast trên trang chủ (true/false, mặc định false)
+[Rule]
+AND,((DOMAIN-SUFFIX,spotify.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,aet.spotify.com,REJECT
+[URL Rewrite]
+^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon - reject-dict
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) - reject
+[Header Rewrite]
+http-request ^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize header-del 'if-none-match'
+http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ header-del 'if-none-match'
+[Script]
+Spotify gabo = type=http-request, pattern=^https:\/\/(.*-spclient\.spotify\.com(:443)?|spclient\.wg\.spotify\.com)\/gabo-receiver-service, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-gabo.js, timeout=10
+Spotify search ads = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-NoSearchAd.js, requires-body=true, binary-body-mode=true, timeout=10
+Spotify home ads = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/casita\/v.\/home\/, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-NoHomeAd.js, requires-body=true, binary-body-mode=true, timeout=10, argument="{"hide_podcast_recs":{{{hide_podcast_recs}}}}"
+Spotify scroll ads = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/scrollsita\/v.\/scroll\/spotify, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-NoScrollAd.js, requires-body=true, binary-body-mode=true, timeout=10
+Spotify protobuf (bootstrap and customize) = type=http-response, pattern=^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)(\?.*)?$, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=10
+Spotify protobuf (app 9.1.98+ configuration and attributes) = type=http-response, pattern=^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/tdzinz/Spotify-Premium-Shadowrocket/main/scripts/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=10
+[MITM]
+hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com
