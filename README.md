@@ -4,6 +4,8 @@ Module độc lập cho Shadowrocket, tự host toàn bộ script trong repo nà
 
 ## Cài đặt nhanh
 
+> Nếu đã cài bản Spotify/NMS cũ (`SpotifyPre2.module`, Nightmarket...), hãy tắt hoặc xóa module cũ trước để tránh trùng rule/script.
+
 1. Copy link module:
 
    ```
