@@ -1,8 +1,7 @@
 # =========================================
-# Spotify Premium cho Shadowrocket
-# Bản self-host độc lập — chủ repo: tdzinz
+# Spotify Premium
+# Admin: 🚀 Tâm Đàm 🚀
 # Ngày cập nhật: 2026-12-18
-# Script gốc: devchristian1337 (MIT) — xem LICENSE
 # =========================================
 #!name=Spotify Premium
 #!desc=Chặn quảng cáo Spotify và mở khoá một phần tính năng Premium. Bật HTTPS Decryption và đăng nhập lại Spotify sau khi cài.
